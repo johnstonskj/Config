@@ -1,0 +1,33 @@
+// Harness Monitor — the rules for this machine's harnesses.
+//
+// Edit this file and review Cleanup in the Harness Monitor table. It is read on every refresh, so a
+// save takes effect within seconds. Preview any change without moving anything:  hps stop --policy
+//
+// Rules only propose stopping sessions. Apply a reviewed plan explicitly; nothing runs automatically.
+// The daemon retains history and launch settings. Open behavior depends on the engine's resumeMode.
+{
+  // Most engines running at once on each machine. Cleanup proposes stopping the least recently active.
+  // Lower it on a machine that swaps: free memory divided by ~300 MB per harness.
+  "runningCeiling": 100,
+
+  // Untouched this long (time since the last real turn) and a harness is stopped.
+  "stopAfterIdle": "1d",
+
+  // Untouched this long and it drops out of the default list. Still there under --all; nothing is stopped
+  // or removed by this — it only decides what you see.
+  "hideAfterIdle": "14d",
+
+  // A harness whose folder no longer exists is stopped, whatever its idle time.
+  "stopWhenWorkspaceGone": true,
+
+  // What is never stopped, by any rule.
+  "protect": {
+    "needsInput": true,   // daemon reports a pending question
+    "working": true,      // daemon reports an open turn
+    "attached": true,     // reserved; current daemon inventory does not report attachment
+    "pinned": true        // listed in "pins" below
+  },
+
+  // Composite machine/agent ids the rules must never stop. `hps --json --all --machines` shows each id.
+  "pins": []
+}

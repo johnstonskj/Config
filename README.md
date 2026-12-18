@@ -1,8 +1,12 @@
 # Dotfile Configuration
 
-This repository contains my machine configuration common across personal and work, macos and Linux.
+This repository contains my common machine configuration across personal and
+work, macos and Linux.
 
-Having looked at, and tried, some dotfile managers, including [GNU stow](https://www.gnu.org/software/stow/), I decided on a hybrid approach. I do have a lot of configuration files and folders that I would like to store in a single version controlled location but I also had a complex Zsh initialization which allowed new tools to contribute environment changes without having to edit the dot-zsh files themselves. I decided to go with a stow-like approach for managing configuration and data files and move all my environment settings into Zsh plugins.
+The bulk of the low-level synchronization is done by [mise](https://mise.jdx.dev)
+including dotfile and directory linking. This repository contains the source for
+the content mise links. Rather than exploding shell config files I've moved to
+fine-grained plugins for configuration details.
 
 ## Repository Structure
 
@@ -18,9 +22,8 @@ populate the `*.dirs` files.
 ```text
 . ┬─ cache/             ⟶ ~/.cache      XDG_CACHE_HOME
   ├─ config/            ⟶ ~/.config     XDG_CONFIG_HOME
-  │  ├─ homebrew/
+  │  ├─ mise/
   │  ├─ sheldon/
-  │  ├─ zsh/
   │  ├─ base-dirs.dirs
   │  ├─ user-dirs.conf
   │  └─ user-dirs.dirs
@@ -35,67 +38,15 @@ populate the `*.dirs` files.
 The following directories within `config` are important in getting a core system
 working.
 
-* **`homebrew`**; contains a set of homebrew `Brewfile`s used to bootstrap a
-  new machine.
+* **`mise`**; contains the mise bootstrap and dotfile configuration.
 * **`sheldon`**; contains the list of Zsh plugins to be managed, and sourced,
   by the sheldon CLI.
-* **`zsh`**; contains the files `.zshenv`, `.zshrc`, and `.zlogin`. The sheldon
-  plug-in manager is called during `.zshrc`.
 
-```bash
-drwxr-xr-x@ .aws
-lrwxr-xr-x@ .bash_profile -> ~/Config/config/bash/dot-bash_profile
-lrwxr-xr-x@ .bashrc -> ~/Config/config/bash/dot-bashrc
-lrwxr-xr-x@ .cache -> ~/Config/cache
-lrwxr-xr-x@ .cargo -> ~/Config/local/state/cargo
-lrwxr-xr-x@ .claude -> ~/Config/local/state/claude
-lrwxr-xr-x@ .config -> ~/Config/config
-lrwxr-xr-x@ .cups -> ~/Config/local/state/cups
-lrwxr-xr-x@ .ipynb_checkpoints -> ~/Config/local/state/ipynb_checkpoints
-lrwxr-xr-x@ .ipython -> ~/Config/local/state/ipython
-lrwxr-xr-x@ .jupyter -> ~/Config/local/state/jupyter
-lrwxr-xr-x@ .kiro -> ~/Config/local/state/kiro
-lrwxr-xr-x@ .local -> ~/Config/local
-lrwxr-xr-x@ .npm -> ~/Config/local/state/npm
-lrwxr-xr-x@ .profile -> ~/Config/config/bash/dot-profile
-lrwxr-xr-x@ .redhat -> ~/Config/local/state/redhat
-lrwxr-xr-x@ .rustup -> ~/Config/local/state/rustup
-lrwxr-xr-x@ .rvm -> ~/Config/local/state/rvm
-lrwxr-xr-x@ .ssh -> ~/Config/local/state/ssh
-lrwxr-xr-x@ .tmux.conf -> ~/Config/config/tmux/dot-tmux.conf
-lrwxr-xr-x@ .vim -> ~/Config/config/vim
-lrwxr-xr-x@ .vimrc -> ~/Config/config/vim/dot-vimrc
-lrwxr-xr-x@ .vscode -> ~/Config/local/state/vscode
-lrwxr-xr-x@ .wakatime.cfg -> ~/Config/config/wakatime/wakatime.cfg
-lrwxr-xr-x@ .zlogin -> ~/Config/config/zsh/dot-zlogin
-lrwxr-xr-x@ .zshenv -> ~/Config/config/zsh/dot-zshenv
-lrwxr-xr-x@ .zshrc -> ~/Config/config/zsh/dot-zshrc
-```
+## Zsh Plugins
 
-### Cache
-
-```text
-# Ignore everything in this directory, and sub-directories
-**/*
-
-# Except this file
-!.gitignore
-!**/.gitkeep
-```
-
-### Config
-
-### Local Binaries
-
-### Local Share
-
-### Local State
-
-## Configuration Plugins
-
-TBD
-
-Note, plugin names in bold are *bootstrap* plugins, these are actually sourced early in `.zshenv` as they provide functionality that may be used anywhere during initialization.
+Note, plugin names in bold are *bootstrap* plugins, these are actually sourced
+early in `.zshenv` as they provide functionality that may be used anywhere
+during initialization.
 
 | Plugin Name                                                                | Description                                                                           |
 | ---------------------------------------------------------------------------| ------------------------------------------------------------------------------------- |
@@ -137,8 +88,10 @@ Note, plugin names in bold are *bootstrap* plugins, these are actually sourced e
 
 ### Plugin zplugins
 
-This implements *some* of the functionality of a plug-in manager, specifically looking for any `bin` or `functions` subdirectory and tracking aliases, functions, and
-custom `path` and `fpath` entries. This greatly simplifies writing a plugin as can be shown in the following listing.
+This implements *some* of the functionality of a plug-in manager, specifically
+looking for any `bin` or `functions` subdirectory and tracking aliases,
+functions, and custom `path` and `fpath` entries. This greatly simplifies
+writing a plugin as can be shown in the following listing.
 
 ```bash
 # -*- mode: sh; eval: (sh-set-shell "zsh") -*-
@@ -176,24 +129,6 @@ example_plugin_init
 true
 ```
 
-#### CLI functions
-
-`zps-config`
-
-`zps-doc`
-
-`zps-load`
-
-`zps-loaded`
-
-`zps-unload`
-
-### Plugin xdg
-
-### Plugin shlog
-
-### Plugin paths
-
 ## Zsh Configuration
 
 Zsh startup file sequence:
@@ -210,10 +145,22 @@ zsh ─┬─> │ .zshenv │ ─┼─> │ .zprofile │ ─┼─> │ .zshr
              └─────────────────┘
 ```
 
-1. `.zshenv` is sourced on all invocations of the shell, unless the `-f` option is set. It should contain commands to set the command search path, plus other important environment variables. `.zshenv` should not contain commands that produce output or assume the shell is attached to a tty.
-2. `.zprofile` is similar to `.zlogin`, except that it is sourced before `.zshrc`. `.zprofile` is meant as an alternative to `.zlogin` for ksh fans; the two are not intended to be used together, although this could certainly be done if desired.
-3. `.zshrc` is sourced in **interactive** shells. It should contain commands to set up aliases, functions, options, key bindings, etc.
-4. `.zlogin` is sourced in login shells. It should contain commands that should be executed only in login shells. `.zlogin` is not the place for alias definitions, options, environment variable settings, etc.; as a general rule, it should not change the shell environment at all. Rather, it should be used to set the terminal type and run a series of external commands (`fortune`, `msgs`, etc).
+1. `.zshenv` is sourced on all invocations of the shell, unless the `-f` option
+   is set. It should contain commands to set the command search path, plus other
+   important environment variables. `.zshenv` should not contain commands that
+   produce output or assume the shell is attached to a tty.
+2. `.zprofile` is similar to `.zlogin`, except that it is sourced before
+   `.zshrc`. `.zprofile` is meant as an alternative to `.zlogin` for ksh fans;
+   the two are not intended to be used together, although this could certainly
+   be done if desired.
+3. `.zshrc` is sourced in **interactive** shells. It should contain commands to
+   set up aliases, functions, options, key bindings, etc.
+4. `.zlogin` is sourced in login shells. It should contain commands that should
+   be executed only in login shells. `.zlogin` is not the place for alias
+   definitions, options, environment variable settings, etc.; as a general rule,
+   it should not change the shell environment at all. Rather, it should be used
+   to set the terminal type and run a series of external commands (`fortune`,
+   `msgs`, etc).
 5. `.zlogout` is sourced when login shells exit.
 
 Effective `.zshenv`
@@ -296,10 +243,6 @@ export ARCHFLAGS="-arch $(uname -m)"
 
 eval "$(sheldon source)"
 ```
-
-### Sheldon
-
-[sheldon](https://sheldon.cli.rs)
 
 ### Zsh-plugin Tool
 

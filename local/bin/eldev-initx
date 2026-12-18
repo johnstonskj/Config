@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+if [[ ! -f Eldev ]]; then
+    eldev init --non-interactive
+fi
+
+if [[ -d githooks ]]; then
+    eldev githooks
+fi

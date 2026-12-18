@@ -1,3 +1,16 @@
+/.bun-version
+/agent
 /bun
 /bunx
+/code-puppy
+/grok
+/hamlib
+/harness
+/hn
+/pup
+/rustic-doc-convert.sh
+/rustic-doc-filter.lua
+/warp
 /wibey
+/wibey-desktop
+/wibey-update
