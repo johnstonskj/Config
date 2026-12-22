@@ -65,7 +65,6 @@ if [[ "${ZPLUGINS_PROFILE}" == "work" ]]  ; then
     )
 fi
 
-
 @zplugins_load_all
 
 eval "$(sheldon source)"
