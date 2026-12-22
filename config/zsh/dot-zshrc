@@ -76,11 +76,7 @@ log_scope_exit plugins
 
 log_scope_enter evals
 
-eval "$(zoxide init zsh)"
-
-eval "$(starship init zsh)"
-
-eval "$(fzf --zsh)"
+eval "$(@zplugins_deferrd_eval_for_all_plugins)"
 
 log_scope_exit evals
 

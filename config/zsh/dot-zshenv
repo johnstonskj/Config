@@ -10,8 +10,16 @@ export XXDG_PROJECT_HOME=${XDG_PROJECT_HOME:-${HOME}/Projects}
 export XXDG_LOCAL_ROOT=${HOME}/.local
 
 ZPLUGINS_PLUGIN_HOME=${XDG_DATA_HOME:-${HOME}/.local/share}/zsh/plugins
-source "${ZPLUGINS_PLUGIN_HOME}/zsh-zplugins-plugin/zplugins.plugin.zsh"
-@zplugins_init
+source "${ZPLUGINS_PLUGIN_HOME}/zsh-zplugins-plugin/zplugins.manager.zsh"
+@zplugins_manager_init
+
+zplugins=(
+    shlog
+    paths
+    xdg
+)
+
+@zplugins_load_all
 
 ############################################################################
 # Start Here
