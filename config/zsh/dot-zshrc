@@ -26,12 +26,10 @@ zplugins=(
     brew
     bun
     cargo
-    code_puppy
     completion
     emacs
     eza
     fzf
-    gcloud
     getopt
     gh
     git
@@ -41,15 +39,12 @@ zplugins=(
     hd
     history
     intelli_shell
-    kiro
     less
     llvm
     mcfly
     mise
     myip
-    nix
     openssh
-    orbstack
     racket
     ruby
     rust
@@ -60,6 +55,14 @@ zplugins=(
     xcode
     zoxide
 )
+
+if [[ "${ZPLUGINS_PROFILE}" == "work" ]]  ; then
+    zplugins+=(
+        code_puppy
+        gcloud
+    )
+fi
+
 
 @zplugins_load_all
 
@@ -89,12 +92,3 @@ log_scope_exit prompt
 # zprof
 
 log_scope_exit zshrc
-
-#sledge:binary path
-export SLEDGE_BIN=/Users/s0j0g7m/.sledge/bin
-export PATH="${PATH}:${SLEDGE_BIN}"
-
-# Added by Wibey CLI installation
-export BUN_INSTALL_CACHE_DIR="/Users/s0j0g7m/.local/share/bun/cache"
-
-alias dipshit='uvx code-puppy'
