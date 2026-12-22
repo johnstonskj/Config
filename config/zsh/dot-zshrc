@@ -71,10 +71,10 @@ eval "$(sheldon source)"
 log_scope_exit plugins
 
 ############################################################################
-# Set PROMPT and corresponding variables
+# Top-level Eval steps
 ############################################################################
 
-log_scope_enter prompt
+log_scope_enter evals
 
 eval "$(zoxide init zsh)"
 
@@ -82,7 +82,7 @@ eval "$(starship init zsh)"
 
 eval "$(fzf --zsh)"
 
-log_scope_exit prompt
+log_scope_exit evals
 
 ############################################################################
 # Done
