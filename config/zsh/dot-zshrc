@@ -21,6 +21,8 @@ log_scope_exit "archflags"
 
 log_scope_enter plugins
 
+CODE_PUPPY_NAME=dipshit
+
 zplugins=(
     bat
     brew
