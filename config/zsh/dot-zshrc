@@ -77,7 +77,7 @@ log_scope_exit plugins
 
 log_scope_enter evals
 
-eval "$(@zplugins_deferrd_eval_for_all_plugins)"
+eval "$(@zplugins_deferred_eval_for_all_plugins)"
 
 log_scope_exit evals
 
