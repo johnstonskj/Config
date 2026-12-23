@@ -6,12 +6,11 @@
 
 export ZDOTDIR=${ZDOTDIR:-${HOME}}
 
-export XXDG_PROJECT_HOME=${XDG_PROJECT_HOME:-${HOME}/Projects}
-export XXDG_LOCAL_ROOT=${HOME}/.local
+export XDG_PROJECT_HOME=${XDG_PROJECT_HOME:-${HOME}/Projects}
+export XDG_LOCAL_ROOT=${HOME}/.local
 
 ZPLUGINS_PLUGIN_HOME=${XDG_DATA_HOME:-${HOME}/.local/share}/zsh/plugins
 source "${ZPLUGINS_PLUGIN_HOME}/zsh-zplugins-plugin/zplugins.manager.zsh"
-@zplugins_manager_init
 
 ############################################################################
 # Start Here
@@ -36,7 +35,7 @@ log_scope_enter "paths"
 
 path_append_if_exists /usr/local/bin
 path_append_if_exists /usr/local/sbin
-path_prepend_if_exists ${XXDG_LOCAL_ROOT}/bin
+path_prepend_if_exists ${XDG_LOCAL_ROOT}/bin
 
 man_path_append_if_exists /usr/local/man
 
